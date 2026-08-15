@@ -27,7 +27,7 @@ htmlcov/
 
 # Local data
 data/
-#*.csv
+*.csv
 *.json
 *.db
 *.sqlite
