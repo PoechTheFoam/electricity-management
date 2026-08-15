@@ -3,8 +3,9 @@ import sqlite3
 from datetime import datetime
 
 from measurement import Measurement
-from database import insert_measurement
+from database import insert_measurement, create_database,get_measurements
 
+MAX_ENERGY_KWH = 100 #Giá trị xấp xỉ dùng cho prototype 
 
 def load_csv(filename: str) -> list[Measurement]:
     measurements = []
@@ -20,10 +21,10 @@ def load_csv(filename: str) -> list[Measurement]:
                     equipment_id=row["equipment_id"],
                     energy_kwh=float(row["energy_kwh"]),
                     power_kw=float(row["power_kw"])
-                        if row["power_kw"]
-                        else None,
+                    if row["power_kw"]
+                    else None,
                 )
-            except ValueError as error:
+            except (ValueError,KeyError) as error:
                 print("Could not parse row:", row)
                 print("Reason:", error)
                 continue
@@ -36,8 +37,9 @@ def load_csv(filename: str) -> list[Measurement]:
 
 data = load_csv("data.csv")
 
+create_database()
+
 def validate(measurement: Measurement) -> list[str]:
-    MAX_ENERGY_KWH = 100 #Giá trị xấp xỉ dùng cho prototype 
     errors = []
 
     if measurement.energy_kwh < 0:
@@ -56,3 +58,18 @@ for measurement in data:
 
     if not errors:
         insert_measurement(measurement)
+
+def ingest(filename: str):
+    create_database()
+
+    measurements = load_csv(filename)
+
+    for measurement in measurements:
+        errors = validate(measurement)
+
+        if not errors:
+            insert_measurement(measurement)
+
+
+if __name__ == "__main__":
+    ingest("data.csv")
